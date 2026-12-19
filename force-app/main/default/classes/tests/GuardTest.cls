@@ -364,7 +364,16 @@ private class GuardTest {
 
         Guard.hasPopulatedField(acc, Account.Name, 'acc');
 
-        for (String badId : new List<String>{ null, '', '   ', 'invalid-id', '0010000000000012' }) {
+        for (
+            String badId : new List<String>{
+                null,
+                '',
+                '   ',
+                'invalid-id',
+                '0010000000000012',
+                '!!!!!!!!!!!!!!!'
+            }
+        ) {
             try {
                 Guard.isValidId(badId, 'recordId');
                 Assert.fail('Expected GuardException for invalid Id: ' + badId);
@@ -911,6 +920,18 @@ private class GuardTest {
             Assert.areEqual('Custom domain failure', ex.getMessage());
         }
         try {
+            Guard.isIdOfType((Id) null, Account.SObjectType, 'id', 'Custom null id');
+            Assert.fail('Expected GuardException.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_NULL_VALUE, ex.getErrorCode());
+        }
+        try {
+            Guard.isIdOfType(conId, Account.SObjectType, 'id', 'Custom wrong id type');
+            Assert.fail('Expected GuardException.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_ID_SOBJECT_TYPE, ex.getErrorCode());
+        }
+        try {
             Guard.isSObjectType((SObject) null, Account.SObjectType, 'rec');
             Assert.fail('Expected GuardException.');
         } catch (GuardException ex) {
@@ -921,6 +942,23 @@ private class GuardTest {
             Assert.fail('Expected CustomDomainException.');
         } catch (CustomDomainException ex) {
             Assert.areEqual('Custom domain failure', ex.getMessage());
+        }
+        try {
+            Guard.isSObjectType((SObject) null, Account.SObjectType, 'rec', 'Custom null record');
+            Assert.fail('Expected GuardException.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_NULL_VALUE, ex.getErrorCode());
+        }
+        try {
+            Guard.isSObjectType(
+                new Account(),
+                Contact.SObjectType,
+                'rec',
+                'Custom wrong sobject type'
+            );
+            Assert.fail('Expected GuardException.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_SOBJECT_TYPE, ex.getErrorCode());
         }
         try {
             Guard.hasPopulatedField((SObject) null, Account.Name, 'rec');
@@ -939,6 +977,23 @@ private class GuardTest {
             Assert.fail('Expected CustomDomainException.');
         } catch (CustomDomainException ex) {
             Assert.areEqual('Custom domain failure', ex.getMessage());
+        }
+        try {
+            Guard.hasPopulatedField(new Account(), Account.Name, 'rec', 'Custom unpopulated field');
+            Assert.fail('Expected GuardException.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_UNPOPULATED_FIELD, ex.getErrorCode());
+        }
+        try {
+            Guard.hasPopulatedField(
+                (SObject) null,
+                Account.Name,
+                'rec',
+                'Custom null record for field'
+            );
+            Assert.fail('Expected GuardException.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_NULL_VALUE, ex.getErrorCode());
         }
     }
 

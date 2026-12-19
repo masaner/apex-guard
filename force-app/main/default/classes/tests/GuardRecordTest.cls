@@ -30,6 +30,50 @@ private class GuardRecordTest {
     }
 
     @IsTest
+    private static void testInvalidGuardArgumentsThrowGuardException() {
+        Account sparseAcc = new Account(
+            Name = 'AccountName',
+            NumberOfEmployees = 120,
+            AnnualRevenue = 1000
+        );
+
+        try {
+            Guard.onRecord(sparseAcc).isInRange(Account.NumberOfEmployees, 10000, 1);
+            Assert.fail('Expected GuardException for inverted range.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_INVALID_GUARD_ARGUMENT, ex.getErrorCode());
+        }
+
+        try {
+            Guard.onRecord(sparseAcc).isLessThanOrEqualTo(Account.AnnualRevenue, null);
+            Assert.fail('Expected GuardException for null bound.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_INVALID_GUARD_ARGUMENT, ex.getErrorCode());
+        }
+
+        try {
+            Guard.onRecord(sparseAcc).matchesRegex(Account.Name, '');
+            Assert.fail('Expected GuardException for empty regex.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_INVALID_GUARD_ARGUMENT, ex.getErrorCode());
+        }
+
+        try {
+            Guard.onRecord(sparseAcc).hasLengthEqualTo(Account.NumberOfEmployees, -10);
+            Assert.fail('Expected GuardException for negative length.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_INVALID_GUARD_ARGUMENT, ex.getErrorCode());
+        }
+
+        try {
+            Guard.onRecord(sparseAcc).hasPopulatedField((Schema.SObjectField) null);
+            Assert.fail('Expected GuardException for null field.');
+        } catch (GuardException ex) {
+            Assert.areEqual(GuardException.ERR_INVALID_GUARD_ARGUMENT, ex.getErrorCode());
+        }
+    }
+
+    @IsTest
     private static void testInvalidFieldsAttachFieldErrorsWithoutThrowing() {
         Account acc = new Account(
             Name = '   ',
@@ -82,6 +126,59 @@ private class GuardRecordTest {
     }
 
     @IsTest
+    private static void testFieldGuardsUseCustomMessagesOnFailure() {
+        // Values chosen so every guard below fails exactly once
+        Account acc = new Account(
+            Name = 'Bad',
+            AnnualRevenue = -100,
+            NumberOfEmployees = 0,
+            TickerSymbol = 'TOOLONGTICKER',
+            AccountNumber = '12'
+        );
+
+        GuardRecord validator = Guard.onRecord(acc)
+            .isNotNull(Account.Description, 'Custom isNotNull')
+            .isNull(Account.Name, 'Custom isNull')
+            .isNotEmpty(Account.Description, 'Custom isNotEmpty')
+            .hasLengthEqualTo(Account.AccountNumber, 6, 'Custom hasLengthEqualTo')
+            .hasMaxLength(Account.TickerSymbol, 5, 'Custom hasMaxLength')
+            .matchesRegex(Account.Name, '^\\d+$', 'Custom matchesRegex')
+            .isGreaterThan(Account.AnnualRevenue, 0, 'Custom isGreaterThan')
+            .isGreaterThanOrEqualTo(Account.AnnualRevenue, 0, 'Custom isGreaterThanOrEqualTo')
+            .isLessThan(Account.AnnualRevenue, -200, 'Custom isLessThan')
+            .isLessThanOrEqualTo(Account.AnnualRevenue, -200, 'Custom isLessThanOrEqualTo')
+            .isInRange(Account.NumberOfEmployees, 1, 100, 'Custom isInRange')
+            .isNotZero(Account.NumberOfEmployees, 'Custom isNotZero')
+            .hasPopulatedField(Account.Industry, 'Custom hasPopulatedField');
+
+        List<String> expected = new List<String>{
+            'Custom isNotNull',
+            'Custom isNull',
+            'Custom isNotEmpty',
+            'Custom hasLengthEqualTo',
+            'Custom hasMaxLength',
+            'Custom matchesRegex',
+            'Custom isGreaterThan',
+            'Custom isGreaterThanOrEqualTo',
+            'Custom isLessThan',
+            'Custom isLessThanOrEqualTo',
+            'Custom isInRange',
+            'Custom isNotZero',
+            'Custom hasPopulatedField'
+        };
+
+        List<String> actual = validator.getErrorMessages();
+        Assert.areEqual(
+            expected.size(),
+            actual.size(),
+            'Each failing guard should record one error.'
+        );
+        for (Integer i = 0; i < expected.size(); i++) {
+            Assert.areEqual(expected[i], actual[i], 'Unexpected message at index ' + i);
+        }
+    }
+
+    @IsTest
     private static void testUnsetFieldDoesNotThrowSObjectException() {
         Account sparseAcc = new Account();
         GuardRecord validator = Guard.onRecord(sparseAcc)
@@ -90,6 +187,15 @@ private class GuardRecordTest {
 
         Assert.isTrue(validator.hasErrors());
         Assert.areEqual(2, sparseAcc.getErrors().size());
+    }
+
+    @IsTest
+    private static void testNumericStringFieldIsConvertedToDecimal() {
+        Account sparseAcc = new Account(AccountNumber = '5');
+        GuardRecord validator = Guard.onRecord(sparseAcc).isLessThan(Account.AccountNumber, 1000);
+
+        Assert.isFalse(validator.hasErrors());
+        Assert.areEqual(0, sparseAcc.getErrors().size());
     }
 
     @IsTest

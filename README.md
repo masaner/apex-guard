@@ -9,7 +9,7 @@
 
 [![CI Status](https://img.shields.io/github/actions/workflow/status/masaner/apex-guard/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/masaner/apex-guard/actions/workflows/ci.yml)
 [![Salesforce API](https://img.shields.io/badge/Salesforce%20API-v62.0-00A1E0?style=for-the-badge&logo=salesforce&logoColor=white)](https://developer.salesforce.com/docs)
-[![Apex Tests](https://img.shields.io/badge/Tests-26%2F26%20Passing-10B981?style=for-the-badge&logo=checkmarx&logoColor=white)](#test-coverage)
+[![Apex Tests](https://img.shields.io/badge/Tests-30%2F30%20Passing-10B981?style=for-the-badge&logo=checkmarx&logoColor=white)](#test-coverage)
 [![Core Coverage](https://img.shields.io/badge/Core%20Coverage-97%25%2B-059669?style=for-the-badge)](#test-coverage)
 [![Governor Limits](https://img.shields.io/badge/SOQL%20%2F%20DML-0%20Queries%20%7C%200%20DML-0284C7?style=for-the-badge)](#architecture)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-6366F1?style=for-the-badge)](#quick-start)
@@ -692,21 +692,21 @@ Every guard method on [`Guard.cls`](force-app/main/default/classes/core/Guard.cl
 
 ## Test Coverage
 
-Verified on Salesforce API `v62.0` (Test Run ID `707d200001GFUM4AAP` — **26/26 tests passing**, **100% pass rate**, **2,366 ms** total runtime, using modern `Assert.*`, native `System.StubProvider` / `Test.createStub`, locale-safe `System.runAs`, and `Security.stripInaccessible` verification):
+Verified on Salesforce API `v62.0` (Test Run ID `707As00001dpzKT` — **30/30 tests passing**, **100% pass rate**, **1,396 ms** total runtime, using modern `Assert.*`, native `System.StubProvider` / `Test.createStub`, locale-safe `System.runAs`, and `Security.stripInaccessible` verification):
 
 | Apex Class                                                                                               | Responsibility                                              | Verified Coverage |
 | :------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------- | :---------------: |
 | [`GuardException.cls`](force-app/main/default/classes/exceptions/GuardException.cls)                     | Structured exception & `toMap()` serialization              |     **100%**      |
 | [`GuardStringValidator.cls`](force-app/main/default/classes/validators/GuardStringValidator.cls)         | String empty/blank/length/regex validation                  |     **100%**      |
+| [`GuardFlowAction.cls`](force-app/main/default/classes/invocable/GuardFlowAction.cls)                    | Flow & Agentforce `@InvocableMethod`                        |      **100%**      |
 | [`GuardSchemaValidator.cls`](force-app/main/default/classes/validators/GuardSchemaValidator.cls)         | Opt-in running-user CRUD & FLS guards                       |     **100%**      |
+| [`GuardSObjectValidator.cls`](force-app/main/default/classes/validators/GuardSObjectValidator.cls)       | Id parsing, SObjectType & `isSet()` field checks            |      **100%**      |
+| [`GuardRecord.cls`](force-app/main/default/classes/core/GuardRecord.cls)                                 | Fluent Trigger `addError()` & `.skipInaccessible()` builder |      **99%**      |
 | [`GuardContext.cls`](force-app/main/default/classes/context/GuardContext.cls)                            | `Quiddity` & Trigger resolution + `LwcScope` + hooks        |      **99%**      |
 | [`Guard.cls`](force-app/main/default/classes/core/Guard.cls)                                             | Public facade entry point                                   |      **97%**      |
 | [`GuardObjectValidator.cls`](force-app/main/default/classes/validators/GuardObjectValidator.cls)         | Object nullability & Boolean state assertions               |      **97%**      |
 | [`GuardCollectionValidator.cls`](force-app/main/default/classes/validators/GuardCollectionValidator.cls) | List, Set & Map covariance validation                       |      **95%**      |
 | [`GuardNumericValidator.cls`](force-app/main/default/classes/validators/GuardNumericValidator.cls)       | Bounds, inclusive range & non-zero checks                   |      **95%**      |
-| [`GuardSObjectValidator.cls`](force-app/main/default/classes/validators/GuardSObjectValidator.cls)       | Id parsing, SObjectType & `isSet()` field checks            |      **94%**      |
-| [`GuardRecord.cls`](force-app/main/default/classes/core/GuardRecord.cls)                                 | Fluent Trigger `addError()` & `.skipInaccessible()` builder |      **91%**      |
-| [`GuardFlowAction.cls`](force-app/main/default/classes/invocable/GuardFlowAction.cls)                    | Flow & Agentforce `@InvocableMethod`                        |      **83%**      |
 
 ---
 
